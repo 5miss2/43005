@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-house-door"></i> 欢迎回来，{{ current_user.real_name or current_user.username }}</h2>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            可预约献血点
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_centers }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-building text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            今日预约数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.today_appointments }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calendar-check text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            我的待预约
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.my_appointments }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calendar3 text-info" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            我的献血次数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.my_donations }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-heart-fill text-success" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-calendar-check"></i> 近期预约</h6>
+                <a href="{{ url_for('appointment.my_appointments') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>时段</th>
+                                <th>献血点</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in recent_appointments %}
+                            <tr>
+                                <td>{{ appt.appointment_date }}</td>
+                                <td>{{ appt.time_slot }}</td>
+                                <td>{{ appt.center.name }}</td>
+                                <td>
+                                    {% if appt.status == 'pending' %}
+                                    <span class="badge badge-status status-pending">待确认</span>
+                                    {% elif appt.status == 'completed' %}
+                                    <span class="badge badge-status status-completed">已完成</span>
+                                    {% elif appt.status == 'cancelled' %}
+                                    <span class="badge badge-status status-cancelled">已取消</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-calendar-x" style="font-size: 3rem;"></i>
+                    <p class="mt-2">暂无预约记录</p>
+                    <a href="{{ url_for('appointment.create') }}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-plus"></i> 立即预约
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-heart"></i> 近期献血</h6>
+                <a href="{{ url_for('donation_record.my_records') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_donations %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>血型</th>
+                                <th>血量(ml)</th>
+                                <th>献血点</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_donations %}
+                            <tr>
+                                <td>{{ record.donation_date }}</td>
+                                <td><span class="badge bg-danger">{{ record.blood_type }}</span></td>
+                                <td>{{ record.blood_volume }}</td>
+                                <td>{{ record.center.name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-heart" style="font-size: 3rem;"></i>
+                    <p class="mt-2">暂无献血记录</p>
+                    <a href="{{ url_for('appointment.create') }}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-plus"></i> 预约献血
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> 献血小贴士</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-check-circle text-success"></i> 献血前注意事项</h6>
+                        <ul class="small text-muted">
+                            <li>献血前一天保证充足睡眠</li>
+                            <li>献血前两餐不要吃油腻食物</li>
+                            <li>不要空腹献血</li>
+                            <li>献血前不要饮酒</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-heart-fill text-danger"></i> 献血益处</h6>
+                        <ul class="small text-muted">
+                            <li>促进血液循环，增强造血功能</li>
+                            <li>降低血液粘稠度</li>
+                            <li>预防心脑血管疾病</li>
+                            <li>帮助他人，奉献爱心</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-clock text-info"></i> 献血间隔</h6>
+                        <ul class="small text-muted">
+                            <li>全血献血间隔：不少于180天</li>
+                            <li>成分献血间隔：不少于14天</li>
+                            <li>请合理安排献血时间</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

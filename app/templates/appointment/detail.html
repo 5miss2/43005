@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}预约详情 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-check"></i> 预约详情</h2>
+    <div>
+        {% if appointment.status == 'pending' %}
+        {% if current_user.is_operator() %}
+        <form method="POST" action="{{ url_for('appointment.complete', id=appointment.id) }}" style="display:inline;" onsubmit="return confirm('确定要完成该预约吗？');">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> 完成预约
+            </button>
+        </form>
+        {% endif %}
+        <form method="POST" action="{{ url_for('appointment.cancel', id=appointment.id) }}" style="display:inline;" onsubmit="return confirm('确定要取消该预约吗？');">
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-x-circle"></i> 取消预约
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 预约信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">预约编号</div>
+                    <div class="col-sm-8">#{{ appointment.id }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">预约状态</div>
+                    <div class="col-sm-8">
+                        {% if appointment.status == 'pending' %}
+                        <span class="badge badge-status status-pending">待确认</span>
+                        {% elif appointment.status == 'completed' %}
+                        <span class="badge badge-status status-completed">已完成</span>
+                        {% elif appointment.status == 'cancelled' %}
+                        <span class="badge badge-status status-cancelled">已取消</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">预约日期</div>
+                    <div class="col-sm-8">{{ appointment.appointment_date }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">预约时段</div>
+                    <div class="col-sm-8">{{ appointment.time_slot }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">创建时间</div>
+                    <div class="col-sm-8">{{ appointment.created_at.strftime('%Y-%m-%d %H:%M') if appointment.created_at else '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person"></i> 预约人信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">姓名</div>
+                    <div class="col-sm-8">{{ appointment.user.real_name or appointment.user.username }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">联系电话</div>
+                    <div class="col-sm-8">{{ appointment.user.phone or '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">血型</div>
+                    <div class="col-sm-8">
+                        {% if appointment.user.blood_type %}
+                        <span class="badge bg-danger">{{ appointment.user.blood_type }}</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-hospital"></i> 献血点信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">名称</div>
+                    <div class="col-sm-8">
+                        <a href="{{ url_for('donation_center.detail', id=appointment.center.id) }}">
+                            {{ appointment.center.name }}
+                        </a>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">地址</div>
+                    <div class="col-sm-8">{{ appointment.center.address }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">电话</div>
+                    <div class="col-sm-8">{{ appointment.center.phone or '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

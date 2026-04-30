@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if center else '新增' }}献血点 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building"></i> {{ '编辑' if center else '新增' }}献血点</h2>
+    <a href="{{ url_for('donation_center.all_centers') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="{% if center %}{{ url_for('donation_center.edit', id=center.id) }}{% else %}{{ url_for('donation_center.create') }}{% endif %}">
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label for="name" class="form-label">献血点名称 *</label>
+                    <input type="text" class="form-control" id="name" name="name" 
+                           value="{{ center.name if center else '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="phone" class="form-label">联系电话</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" 
+                           value="{{ center.phone if center else '' }}">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="address" class="form-label">详细地址 *</label>
+                <input type="text" class="form-control" id="address" name="address" 
+                       value="{{ center.address if center else '' }}" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="working_hours" class="form-label">营业时间</label>
+                <input type="text" class="form-control" id="working_hours" name="working_hours" 
+                       value="{{ center.working_hours if center else '' }}" 
+                       placeholder="例如：周一至周日 8:00-18:00">
+            </div>
+            
+            <div class="mb-3">
+                <label for="description" class="form-label">简介</label>
+                <textarea class="form-control" id="description" name="description" rows="3">{{ center.description if center else '' }}</textarea>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('donation_center.all_centers') }}" class="btn btn-secondary me-2">
+                    <i class="bi bi-x"></i> 取消
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-save"></i> 保存
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

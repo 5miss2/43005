@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if screening else '新增' }}健康筛查 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clipboard2-pulse"></i> {{ '编辑' if screening else '新增' }}健康筛查</h2>
+    <a href="{{ url_for('health_screening.list') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="{% if screening %}{{ url_for('health_screening.edit', id=screening.id) }}{% else %}{{ url_for('health_screening.create') }}{% endif %}">
+            <h5 class="text-muted mb-3"><i class="bi bi-person"></i> 基本信息</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="user_id" class="form-label">选择用户 *</label>
+                    <select class="form-select" id="user_id" name="user_id" required>
+                        <option value="">请选择用户</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}" {{ 'selected' if screening and screening.user_id == user.id }}>
+                            {{ user.real_name or user.username }}
+                            {% if user.blood_type %} - {{ user.blood_type }}{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="screening_date" class="form-label">筛查日期 *</label>
+                    <input type="date" class="form-control" id="screening_date" name="screening_date" 
+                           value="{{ screening.screening_date.strftime('%Y-%m-%d') if screening else '' }}" required>
+                </div>
+            </div>
+            
+            <hr>
+            <h5 class="text-muted mb-3"><i class="bi bi-thermometer-half"></i> 身体指标</h5>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="blood_pressure" class="form-label">血压 (mmHg)</label>
+                    <input type="text" class="form-control" id="blood_pressure" name="blood_pressure" 
+                           value="{{ screening.blood_pressure if screening else '' }}" placeholder="如：120/80">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="pulse" class="form-label">脉搏 (次/分)</label>
+                    <input type="number" class="form-control" id="pulse" name="pulse" 
+                           value="{{ screening.pulse if screening else '' }}" placeholder="如：70">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="temperature" class="form-label">体温 (℃)</label>
+                    <input type="number" step="0.1" class="form-control" id="temperature" name="temperature" 
+                           value="{{ screening.temperature if screening else '' }}" placeholder="如：36.5">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="hemoglobin" class="form-label">血红蛋白 (g/L)</label>
+                    <input type="number" step="0.1" class="form-control" id="hemoglobin" name="hemoglobin" 
+                           value="{{ screening.hemoglobin if screening else '' }}" placeholder="如：130">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="weight" class="form-label">体重 (kg)</label>
+                    <input type="number" step="0.1" class="form-control" id="weight" name="weight" 
+                           value="{{ screening.weight if screening else '' }}" placeholder="如：65">
+                </div>
+            </div>
+            
+            <hr>
+            <h5 class="text-muted mb-3"><i class="bi bi-question-circle"></i> 健康问卷</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="has_infectious_disease" name="has_infectious_disease"
+                               {{ 'checked' if screening and screening.has_infectious_disease }}>
+                        <label class="form-check-label" for="has_infectious_disease">
+                            是否有传染性疾病？
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="has_chronic_disease" name="has_chronic_disease"
+                               {{ 'checked' if screening and screening.has_chronic_disease }}>
+                        <label class="form-check-label" for="has_chronic_disease">
+                            是否有慢性疾病？
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="recent_surgery" name="recent_surgery"
+                               {{ 'checked' if screening and screening.recent_surgery }}>
+                        <label class="form-check-label" for="recent_surgery">
+                            近期是否有手术？
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="recent_vaccination" name="recent_vaccination"
+                               {{ 'checked' if screening and screening.recent_vaccination }}>
+                        <label class="form-check-label" for="recent_vaccination">
+                            近期是否接种疫苗？
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="pregnancy" name="pregnancy"
+                               {{ 'checked' if screening and screening.pregnancy }}>
+                        <label class="form-check-label" for="pregnancy">
+                            是否怀孕？
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <hr>
+            <h5 class="text-muted mb-3"><i class="bi bi-journal-text"></i> 评估结果</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="result" class="form-label">筛查结果</label>
+                    <select class="form-select" id="result" name="result">
+                        <option value="pending" {{ 'selected' if screening and screening.result == 'pending' }}>待评估</option>
+                        <option value="passed" {{ 'selected' if screening and screening.result == 'passed' }}>合格</option>
+                        <option value="failed" {{ 'selected' if screening and screening.result == 'failed' }}>不合格</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="additional_notes" class="form-label">备注</label>
+                <textarea class="form-control" id="additional_notes" name="additional_notes" rows="3">{{ screening.additional_notes if screening else '' }}</textarea>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('health_screening.list') }}" class="btn btn-secondary me-2">
+                    <i class="bi bi-x"></i> 取消
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-save"></i> 保存
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
