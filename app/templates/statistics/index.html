@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}统计分析 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-bar-chart"></i> 统计分析</h2>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            总献血次数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_donations }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-heart-fill text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            总献血量
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ "%.2f"|format(total_volume / 1000) }} L</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-droplet-fill text-danger" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            注册用户数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_donors }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people-fill text-success" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-stat card-stat-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            今日献血
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ today_donations }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calendar-check text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-pie-chart"></i> 血型分布统计</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>血型</th>
+                                <th>献血次数</th>
+                                <th>献血量(ml)</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set total_count = blood_type_data.values()|sum(attribute='count') %}
+                            {% for bt, data in blood_type_data.items() %}
+                            <tr>
+                                <td><span class="badge bg-danger">{{ bt }}</span></td>
+                                <td>{{ data.count }}</td>
+                                <td>{{ data.volume }}</td>
+                                <td>
+                                    {% if total_count > 0 %}
+                                    {{ "%.1f"|format(data.count / total_count * 100) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-building"></i> 各献血点统计</h6>
+            </div>
+            <div class="card-body">
+                {% if center_stats %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>献血点</th>
+                                <th>献血次数</th>
+                                <th>献血量(ml)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in center_stats %}
+                            <tr>
+                                <td>{{ stat.name }}</td>
+                                <td>{{ stat.count }}</td>
+                                <td>{{ stat.volume or 0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-calendar3"></i> 月度献血趋势</h6>
+            </div>
+            <div class="card-body">
+                {% if monthly_stats %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>月份</th>
+                                <th>献血次数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in monthly_stats %}
+                            <tr>
+                                <td>{{ stat.month }}</td>
+                                <td>{{ stat.count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-calendar-check"></i> 待处理预约</h6>
+            </div>
+            <div class="card-body">
+                {% if pending_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>预约人</th>
+                                <th>日期</th>
+                                <th>时段</th>
+                                <th>献血点</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in pending_appointments %}
+                            <tr>
+                                <td>{{ appt.user.real_name or appt.user.username }}</td>
+                                <td>{{ appt.appointment_date }}</td>
+                                <td>{{ appt.time_slot }}</td>
+                                <td>{{ appt.center.name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">暂无待处理预约</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-clock-history"></i> 近期献血记录</h6>
+    </div>
+    <div class="card-body">
+        {% if recent_donations %}
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>献血者</th>
+                        <th>血型</th>
+                        <th>血量(ml)</th>
+                        <th>献血点</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in recent_donations %}
+                    <tr>
+                        <td>{{ record.donation_date }}</td>
+                        <td>{{ record.user.real_name or record.user.username }}</td>
+                        <td><span class="badge bg-danger">{{ record.blood_type }}</span></td>
+                        <td>{{ record.blood_volume }}</td>
+                        <td>{{ record.center.name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-3">暂无记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}献血点列表 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-geo-alt"></i> 献血点查询</h2>
+    <a href="{{ url_for('appointment.create') }}" class="btn btn-danger">
+        <i class="bi bi-calendar-plus"></i> 立即预约
+    </a>
+</div>
+
+{% if centers %}
+<div class="row">
+    {% for center in centers %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-hospital text-danger"></i> {{ center.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <i class="bi bi-geo-alt text-danger"></i> 
+                    <strong>地址：</strong>{{ center.address }}
+                </p>
+                <p class="card-text">
+                    <i class="bi bi-telephone text-danger"></i> 
+                    <strong>电话：</strong>{{ center.phone or '暂无' }}
+                </p>
+                <p class="card-text">
+                    <i class="bi bi-clock text-danger"></i> 
+                    <strong>营业时间：</strong>{{ center.working_hours or '暂无' }}
+                </p>
+                {% if center.description %}
+                <p class="card-text">
+                    <small class="text-muted">{{ center.description }}</small>
+                </p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('donation_center.detail', id=center.id) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-eye"></i> 查看详情
+                    </a>
+                    <a href="{{ url_for('appointment.create', center_id=center.id) }}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-calendar-plus"></i> 预约
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-building text-muted" style="font-size: 4rem;"></i>
+        <h5 class="text-muted mt-3">暂无可用献血点</h5>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

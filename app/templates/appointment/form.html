@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if appointment else '新增' }}预约 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-plus"></i> {{ '编辑' if appointment else '新增' }}预约</h2>
+    <a href="{{ url_for('appointment.my_appointments') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> 返回
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="{% if appointment %}{{ url_for('appointment.edit', id=appointment.id) }}{% else %}{{ url_for('appointment.create') }}{% endif %}">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="center_id" class="form-label">选择献血点 *</label>
+                    <select class="form-select" id="center_id" name="center_id" required>
+                        <option value="">请选择献血点</option>
+                        {% for center in centers %}
+                        <option value="{{ center.id }}" 
+                                {{ 'selected' if appointment and appointment.center_id == center.id }}
+                                {{ 'selected' if request.args.get('center_id')|int == center.id }}>
+                            {{ center.name }} - {{ center.address }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">选择日期 *</label>
+                    <div class="row g-2">
+                        {% for date in date_options %}
+                        <div class="col-3">
+                            <input type="radio" class="btn-check" name="appointment_date" id="date_{{ loop.index }}" 
+                                   value="{{ date }}" {{ 'checked' if loop.index == 1 }}>
+                            <label class="btn btn-outline-primary w-100 text-center" for="date_{{ loop.index }}">
+                                <small class="d-block">{{ date.strftime('%m-%d') }}</small>
+                                <small class="text-muted">
+                                    {% set weekday_map = ['周一','周二','周三','周四','周五','周六','周日'] %}
+                                    {{ weekday_map[date.weekday()] }}
+                                </small>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">选择时段 *</label>
+                <div class="row g-2">
+                    {% for slot_value, slot_label in time_slots %}
+                    <div class="col-6 col-md-3">
+                        <input type="radio" class="btn-check" name="time_slot" id="slot_{{ loop.index }}" 
+                               value="{{ slot_value }}" {{ 'checked' if loop.index == 1 }}>
+                        <label class="btn btn-outline-danger w-100" for="slot_{{ loop.index }}">
+                            {{ slot_label }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <h6 class="alert-heading"><i class="bi bi-info-circle"></i> 温馨提示</h6>
+                <ul class="mb-0 small">
+                    <li>请确保您的身体健康，无传染性疾病</li>
+                    <li>献血前一天请保证充足睡眠，不要饮酒</li>
+                    <li>不要空腹献血，献血前两餐不要吃油腻食物</li>
+                    <li>请携带有效身份证件</li>
+                </ul>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('appointment.my_appointments') }}" class="btn btn-secondary me-2">
+                    <i class="bi bi-x"></i> 取消
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-check-lg"></i> 确认预约
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

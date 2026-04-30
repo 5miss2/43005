@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}{{ center.name }} - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-hospital"></i> {{ center.name }}</h2>
+    <div>
+        {% if current_user.is_operator() %}
+        <a href="{{ url_for('donation_center.edit', id=center.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        {% endif %}
+        <a href="{{ url_for('appointment.create', center_id=center.id) }}" class="btn btn-danger">
+            <i class="bi bi-calendar-plus"></i> 预约献血
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 献血点信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3 text-muted">名称</div>
+                    <div class="col-sm-9">{{ center.name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 text-muted">地址</div>
+                    <div class="col-sm-9">{{ center.address }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 text-muted">联系电话</div>
+                    <div class="col-sm-9">{{ center.phone or '暂无' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 text-muted">营业时间</div>
+                    <div class="col-sm-9">{{ center.working_hours or '暂无' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 text-muted">状态</div>
+                    <div class="col-sm-9">
+                        {% if center.is_active %}
+                        <span class="badge bg-success">正常营业</span>
+                        {% else %}
+                        <span class="badge bg-secondary">已停用</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if center.description %}
+                <div class="row">
+                    <div class="col-sm-3 text-muted">简介</div>
+                    <div class="col-sm-9">{{ center.description }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> 统计信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">总预约数</span>
+                    <span class="h5 mb-0">{{ center.appointments.count() }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">总献血数</span>
+                    <span class="h5 mb-0">{{ center.donations.count() }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <a href="{{ url_for('appointment.create', center_id=center.id) }}" class="btn btn-danger btn-lg w-100">
+                    <i class="bi bi-calendar-plus"></i> 立即预约
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> 近期预约</h5>
+    </div>
+    <div class="card-body">
+        {% set appointments = center.appointments.order_by(appointment.appointment_date.desc()).limit(10).all() %}
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>时段</th>
+                        <th>预约人</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.appointment_date }}</td>
+                        <td>{{ appt.time_slot }}</td>
+                        <td>{{ appt.user.real_name or appt.user.username }}</td>
+                        <td>
+                            {% if appt.status == 'pending' %}
+                            <span class="badge badge-status status-pending">待确认</span>
+                            {% elif appt.status == 'completed' %}
+                            <span class="badge badge-status status-completed">已完成</span>
+                            {% elif appt.status == 'cancelled' %}
+                            <span class="badge badge-status status-cancelled">已取消</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-3">暂无预约记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

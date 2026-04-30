@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}献血记录详情 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-medical"></i> 献血记录详情</h2>
+    {% if current_user.is_operator() %}
+    <div>
+        <a href="{{ url_for('donation_record.edit', id=record.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        {% if not record.certificates.first() %}
+        <a href="{{ url_for('certificate.create', donation_id=record.id) }}" class="btn btn-success">
+            <i class="bi bi-award"></i> 发放献血证
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 基本信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">记录编号</div>
+                    <div class="col-sm-8">#{{ record.id }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">献血者</div>
+                    <div class="col-sm-8">{{ record.user.real_name or record.user.username }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">献血点</div>
+                    <div class="col-sm-8">
+                        <a href="{{ url_for('donation_center.detail', id=record.center.id) }}">
+                            {{ record.center.name }}
+                        </a>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">献血日期</div>
+                    <div class="col-sm-8">{{ record.donation_date }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">状态</div>
+                    <div class="col-sm-8">
+                        {% if record.status == 'completed' %}
+                        <span class="badge bg-success">已完成</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ record.status }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-droplet"></i> 献血信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">血型</div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-danger fs-6">{{ record.blood_type }}</span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">献血量</div>
+                    <div class="col-sm-8">{{ record.blood_volume }} ml</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">献血类型</div>
+                    <div class="col-sm-8">
+                        {% if record.donation_type == 'whole_blood' %}
+                        全血
+                        {% elif record.donation_type == 'platelet' %}
+                        血小板
+                        {% elif record.donation_type == 'plasma' %}
+                        血浆
+                        {% else %}
+                        {{ record.donation_type }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-thermometer-half"></i> 体检指标</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">血压</div>
+                    <div class="col-sm-8">{{ record.blood_pressure or '-' }} mmHg</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">脉搏</div>
+                    <div class="col-sm-8">{{ record.pulse or '-' }} 次/分</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">血红蛋白</div>
+                    <div class="col-sm-8">{{ record.hemoglobin or '-' }} g/L</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if record.certificates.first() %}
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-award"></i> 献血证</h5>
+            </div>
+            <div class="card-body">
+                {% set cert = record.certificates.first() %}
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">证书编号</div>
+                    <div class="col-sm-8">{{ cert.certificate_number }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">发放日期</div>
+                    <div class="col-sm-8">{{ cert.issue_date }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">有效期至</div>
+                    <div class="col-sm-8">{{ cert.valid_until }}</div>
+                </div>
+                <div class="d-grid">
+                    <a href="{{ url_for('certificate.print_certificate', id=cert.id) }}" class="btn btn-outline-primary" target="_blank">
+                        <i class="bi bi-printer"></i> 打印献血证
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

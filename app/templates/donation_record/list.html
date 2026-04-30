@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}献血登记管理 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-journal-medical"></i> 献血登记管理</h2>
+    <a href="{{ url_for('donation_record.create') }}" class="btn btn-danger">
+        <i class="bi bi-plus-circle"></i> 新增登记
+    </a>
+</div>
+
+{% if records %}
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>献血者</th>
+                        <th>献血点</th>
+                        <th>日期</th>
+                        <th>血型</th>
+                        <th>血量(ml)</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.user.real_name or record.user.username }}</td>
+                        <td>{{ record.center.name }}</td>
+                        <td>{{ record.donation_date }}</td>
+                        <td><span class="badge bg-danger">{{ record.blood_type }}</span></td>
+                        <td>{{ record.blood_volume }}</td>
+                        <td>
+                            {% if record.status == 'completed' %}
+                            <span class="badge bg-success">已完成</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ record.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('donation_record.detail', id=record.id) }}" class="btn btn-sm btn-outline-info btn-action">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if current_user.is_operator() %}
+                            <a href="{{ url_for('donation_record.edit', id=record.id) }}" class="btn btn-sm btn-outline-warning btn-action">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-journal-x text-muted" style="font-size: 4rem;"></i>
+        <h5 class="text-muted mt-3">暂无献血记录</h5>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
