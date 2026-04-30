@@ -103,10 +103,25 @@
                     
                     <hr>
                     <h6 class="text-muted mb-3"><i class="bi bi-lock"></i> 修改密码（留空则不修改）</h6>
+                    <div class="alert alert-info py-2 mb-3">
+                        <small class="mb-0"><i class="bi bi-info-circle"></i> 如需修改密码，请先输入旧密码进行验证。密码至少6位，不能全是数字。</small>
+                    </div>
                     <div class="row mb-3">
-                        <label for="password" class="col-sm-3 col-form-label">新密码</label>
+                        <label for="old_password" class="col-sm-3 col-form-label">旧密码</label>
                         <div class="col-sm-9">
-                            <input type="password" class="form-control" id="password" name="password">
+                            <input type="password" class="form-control" id="old_password" name="old_password">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label for="new_password" class="col-sm-3 col-form-label">新密码</label>
+                        <div class="col-sm-9">
+                            <input type="password" class="form-control" id="new_password" name="new_password">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label for="confirm_password" class="col-sm-3 col-form-label">确认新密码</label>
+                        <div class="col-sm-9">
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password">
                         </div>
                     </div>
                     
