@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}献血预约登记系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-content {
+            flex: 1;
+        }
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background: linear-gradient(180deg, #dc3545 0%, #c82333 100%);
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.85);
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #fff;
+            background-color: rgba(255,255,255,0.15);
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .sidebar-heading {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 20px;
+        }
+        .card-stat {
+            border-left: 4px solid;
+            transition: transform 0.2s;
+        }
+        .card-stat:hover {
+            transform: translateY(-2px);
+        }
+        .card-stat-primary { border-left-color: #0d6efd; }
+        .card-stat-success { border-left-color: #198754; }
+        .card-stat-warning { border-left-color: #ffc107; }
+        .card-stat-danger { border-left-color: #dc3545; }
+        .card-stat-info { border-left-color: #0dcaf0; }
+        
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+        .btn-action {
+            padding: 4px 8px;
+            font-size: 0.875rem;
+        }
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .badge-status {
+            font-size: 0.75rem;
+        }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-completed { background-color: #d4edda; color: #155724; }
+        .status-cancelled { background-color: #f8d7da; color: #721c24; }
+        .status-active { background-color: #d1ecf1; color: #0c5460; }
+        .footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+        .reminder-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.6rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="bi bi-heart-pulse"></i> 献血预约登记系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-bell"></i>
+                            <span class="badge bg-warning text-dark reminder-badge" id="reminderCount" style="display:none;">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationsDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('reminder.my_reminders') }}">
+                                <i class="bi bi-bell"></i> 查看所有提醒
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ current_user.real_name or current_user.username }}
+                            {% if current_user.is_admin() %}
+                            <span class="badge bg-warning text-dark ms-1">管理员</span>
+                            {% elif current_user.is_operator() %}
+                            <span class="badge bg-info text-dark ms-1">操作员</span>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">
+                                <i class="bi bi-person"></i> 个人资料
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                <i class="bi bi-box-arrow-right"></i> 退出登录
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="d-flex flex-grow-1">
+        <div class="sidebar flex-shrink-0 p-0" style="width: 250px;">
+            <div class="py-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'main.index' }}" href="{{ url_for('main.index') }}">
+                            <i class="bi bi-house-door"></i> 首页
+                        </a>
+                    </li>
+                    
+                    <li class="sidebar-heading">献血服务</li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'appointment' in request.endpoint }}" href="{{ url_for('appointment.my_appointments') }}">
+                            <i class="bi bi-calendar-check"></i> 我的预约
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'donation_center' in request.endpoint and request.endpoint != 'donation_center.all_centers' }}" href="{{ url_for('donation_center.list') }}">
+                            <i class="bi bi-geo-alt"></i> 献血点查询
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'donation_record' in request.endpoint }}" href="{{ url_for('donation_record.my_records') }}">
+                            <i class="bi bi-file-medical"></i> 我的献血记录
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'certificate' in request.endpoint }}" href="{{ url_for('certificate.my_certificates') }}">
+                            <i class="bi bi-award"></i> 我的献血证
+                        </a>
+                    </li>
+                    
+                    {% if current_user.is_operator() %}
+                    <li class="sidebar-heading">管理功能</li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('donation_center.all_centers') }}">
+                            <i class="bi bi-building"></i> 献血点管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('appointment.list') }}">
+                            <i class="bi bi-calendar3"></i> 预约管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('health_screening.list') }}">
+                            <i class="bi bi-clipboard2-pulse"></i> 健康筛查
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('donation_record.list') }}">
+                            <i class="bi bi-journal-medical"></i> 献血登记
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('certificate.list') }}">
+                            <i class="bi bi-card-heading"></i> 献血证发放
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('statistics.index') }}">
+                            <i class="bi bi-bar-chart"></i> 统计分析
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('reminder.list') }}">
+                            <i class="bi bi-alarm"></i> 提醒管理
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content flex-grow-1 p-4 bg-light">
+    {% else %}
+    <div class="main-content">
+    {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container mt-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    {% if current_user.is_authenticated %}
+        </div>
+    </div>
+    {% endif %}
+
+    <footer class="footer mt-auto py-3">
+        <div class="container text-center text-muted">
+            <span>&copy; 2024 献血预约登记系统 | 爱心传递，生命延续</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        {% if current_user.is_authenticated %}
+        function updateReminderCount() {
+            fetch('{{ url_for("reminder.unread_count") }}')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.getElementById('reminderCount');
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                });
+        }
+        
+        updateReminderCount();
+        {% endif %}
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

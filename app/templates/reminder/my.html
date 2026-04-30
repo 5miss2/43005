@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}我的提醒 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-bell"></i> 我的提醒</h2>
+</div>
+
+{% if reminders %}
+<div class="card shadow">
+    <div class="card-body">
+        {% for reminder in reminders %}
+        <div class="alert {% if reminder.is_read %}alert-secondary{% else %}alert-danger{% endif %} mb-3" role="alert">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="alert-heading mb-1">
+                        {% if reminder.reminder_type == 'donation_interval' %}
+                        <i class="bi bi-heart-pulse"></i> 献血间隔提醒
+                        {% else %}
+                        <i class="bi bi-bell"></i> {{ reminder.reminder_type }}
+                        {% endif %}
+                        {% if not reminder.is_read %}
+                        <span class="badge bg-primary ms-2">新</span>
+                        {% endif %}
+                    </h6>
+                    <p class="mb-1">{{ reminder.message }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> 提醒日期：{{ reminder.reminder_date }}
+                        {% if reminder.created_at %}
+                        &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="bi bi-clock"></i> 创建时间：{{ reminder.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        {% endif %}
+                    </small>
+                </div>
+                <div>
+                    {% if not reminder.is_read %}
+                    <form method="POST" action="{{ url_for('reminder.mark_as_read', id=reminder.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-check-lg"></i> 标记已读
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-bell-slash text-muted" style="font-size: 4rem;"></i>
+        <h5 class="text-muted mt-3">暂无提醒</h5>
+        <p class="text-muted">系统会在您可以再次献血时提醒您</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> 献血间隔说明</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6><i class="bi bi-droplet text-danger"></i> 全血献血</h6>
+                <p class="text-muted mb-0">全血献血间隔期不少于 180 天（6个月）</p>
+            </div>
+            <div class="col-md-6">
+                <h6><i class="bi bi-droplet-half text-danger"></i> 成分献血</h6>
+                <p class="text-muted mb-0">成分献血（血小板等）间隔期不少于 14 天</p>
+            </div>
+        </div>
+        <hr>
+        <p class="small text-muted mb-0">
+            <i class="bi bi-info-circle"></i> 
+            系统会根据您的献血记录自动计算下次可献血日期，并提前发送提醒通知。
+        </p>
+    </div>
+</div>
+{% endblock %}

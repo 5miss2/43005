@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}提醒详情 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-bell"></i> 提醒详情</h2>
+    <div>
+        {% if not reminder.is_read and reminder.user_id == current_user.id %}
+        <form method="POST" action="{{ url_for('reminder.mark_as_read', id=reminder.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-secondary">
+                <i class="bi bi-check-lg"></i> 标记已读
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header {% if reminder.is_read %}bg-secondary{% else %}bg-danger{% endif %} text-white">
+                <h5 class="mb-0">
+                    {% if reminder.reminder_type == 'donation_interval' %}
+                    <i class="bi bi-heart-pulse"></i> 献血间隔提醒
+                    {% else %}
+                    <i class="bi bi-bell"></i> {{ reminder.reminder_type }}
+                    {% endif %}
+                    {% if not reminder.is_read %}
+                    <span class="badge bg-white text-danger ms-2">未读</span>
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5 class="alert-heading"><i class="bi bi-info-circle"></i> 提醒内容</h5>
+                    <p class="mb-0">{{ reminder.message }}</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted">提醒类型</label>
+                        <p class="mb-0">
+                            {% if reminder.reminder_type == 'donation_interval' %}
+                            献血间隔提醒
+                            {% else %}
+                            {{ reminder.reminder_type }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted">提醒日期</label>
+                        <p class="mb-0">{{ reminder.reminder_date }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted">阅读状态</label>
+                        <p class="mb-0">
+                            {% if reminder.is_read %}
+                            <span class="badge bg-secondary">已读</span>
+                            {% else %}
+                            <span class="badge bg-primary">未读</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted">发送状态</label>
+                        <p class="mb-0">
+                            {% if reminder.is_sent %}
+                            <span class="badge bg-success">已发送</span>
+                            {% else %}
+                            <span class="badge bg-warning">待发送</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if reminder.read_at %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted">阅读时间</label>
+                        <p class="mb-0">{{ reminder.read_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted">创建时间</label>
+                        <p class="mb-0">{{ reminder.created_at.strftime('%Y-%m-%d %H:%M') if reminder.created_at else '-' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        {% if current_user.is_operator() %}
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person"></i> 用户信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted">用户名</label>
+                    <p class="mb-0">{{ reminder.user.username }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">真实姓名</label>
+                    <p class="mb-0">{{ reminder.user.real_name or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">联系电话</label>
+                    <p class="mb-0">{{ reminder.user.phone or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">血型</label>
+                    <p class="mb-0">
+                        {% if reminder.user.blood_type %}
+                        <span class="badge bg-danger">{{ reminder.user.blood_type }}</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

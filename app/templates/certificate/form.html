@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}发放献血证 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-award"></i> 发放献血证</h2>
+    <a href="{{ url_for('certificate.list') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if donations %}
+        <form method="POST" action="{{ url_for('certificate.create') }}">
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <label for="donation_record_id" class="form-label">选择献血记录 *</label>
+                    <select class="form-select" id="donation_record_id" name="donation_record_id" required>
+                        <option value="">请选择献血记录</option>
+                        {% for donation in donations %}
+                        <option value="{{ donation.id }}" {{ 'selected' if request.args.get('donation_id')|int == donation.id }}>
+                            #{{ donation.id }} - {{ donation.user.real_name or donation.user.username }}
+                            ({{ donation.donation_date }}, {{ donation.blood_type }}, {{ donation.blood_volume }}ml)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <h6 class="alert-heading"><i class="bi bi-info-circle"></i> 说明</h6>
+                <ul class="mb-0 small">
+                    <li>系统将自动生成唯一的献血证编号</li>
+                    <li>证书有效期为发放日期起5年</li>
+                    <li>每条献血记录只能发放一次献血证</li>
+                </ul>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('certificate.list') }}" class="btn btn-secondary me-2">
+                    <i class="bi bi-x"></i> 取消
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-award"></i> 发放献血证
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-journal-x text-muted" style="font-size: 4rem;"></i>
+            <h5 class="text-muted mt-3">暂无可发放献血证的献血记录</h5>
+            <p class="text-muted">所有献血记录都已发放献血证</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

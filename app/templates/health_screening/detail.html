@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}筛查详情 - 献血预约登记系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clipboard2-pulse"></i> 健康筛查详情</h2>
+    {% if current_user.is_operator() %}
+    <a href="{{ url_for('health_screening.edit', id=screening.id) }}" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> 编辑
+    </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 基本信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">筛查编号</div>
+                    <div class="col-sm-8">#{{ screening.id }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">筛查人</div>
+                    <div class="col-sm-8">{{ screening.user.real_name or screening.user.username }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">筛查日期</div>
+                    <div class="col-sm-8">{{ screening.screening_date }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">筛查结果</div>
+                    <div class="col-sm-8">
+                        {% if screening.result == 'passed' %}
+                        <span class="badge bg-success">合格</span>
+                        {% elif screening.result == 'failed' %}
+                        <span class="badge bg-danger">不合格</span>
+                        {% else %}
+                        <span class="badge bg-warning">待评估</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-thermometer-half"></i> 身体指标</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">血压</div>
+                    <div class="col-sm-8">{{ screening.blood_pressure or '-' }} mmHg</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">脉搏</div>
+                    <div class="col-sm-8">{{ screening.pulse or '-' }} 次/分</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">体温</div>
+                    <div class="col-sm-8">{{ screening.temperature or '-' }} ℃</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">血红蛋白</div>
+                    <div class="col-sm-8">{{ screening.hemoglobin or '-' }} g/L</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">体重</div>
+                    <div class="col-sm-8">{{ screening.weight or '-' }} kg</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> 健康问卷</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-8 text-muted">是否有传染性疾病？</div>
+                    <div class="col-sm-4">
+                        {% if screening.has_infectious_disease %}
+                        <span class="text-danger">是</span>
+                        {% else %}
+                        <span class="text-success">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-8 text-muted">是否有慢性疾病？</div>
+                    <div class="col-sm-4">
+                        {% if screening.has_chronic_disease %}
+                        <span class="text-danger">是</span>
+                        {% else %}
+                        <span class="text-success">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-8 text-muted">近期是否有手术？</div>
+                    <div class="col-sm-4">
+                        {% if screening.recent_surgery %}
+                        <span class="text-danger">是</span>
+                        {% else %}
+                        <span class="text-success">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-8 text-muted">近期是否接种疫苗？</div>
+                    <div class="col-sm-4">
+                        {% if screening.recent_vaccination %}
+                        <span class="text-danger">是</span>
+                        {% else %}
+                        <span class="text-success">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-8 text-muted">是否怀孕？</div>
+                    <div class="col-sm-4">
+                        {% if screening.pregnancy %}
+                        <span class="text-danger">是</span>
+                        {% else %}
+                        <span class="text-success">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if screening.additional_notes %}
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> 备注</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ screening.additional_notes }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
